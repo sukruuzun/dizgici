@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yes Akademi Soru PDF Oluşturucu</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --border: #d9deea;
+      --primary: #2157d6;
+      --primary-dark: #1742a6;
+      --danger: #b42318;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 18px;
+    }
+
+    .hero {
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 14px 35px rgba(20, 35, 70, 0.08);
+      padding: 22px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    input[type="file"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    .exam-title {
+      margin-bottom: 22px;
+    }
+
+    .section {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1.25fr auto;
+      gap: 14px;
+      align-items: start;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      background: #fbfcff;
+    }
+
+    .manifest-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .manifest-slot-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .manifest-slot-row input[type="file"] {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .add-manifest {
+      margin-top: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      background: #e8ecf7;
+      color: var(--text);
+      cursor: pointer;
+      border: 0;
+    }
+
+    .remove-slot {
+      flex-shrink: 0;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      background: #fee4e2;
+      color: var(--danger);
+      border: 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .section-index {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .secondary {
+      background: #e8ecf7;
+      color: var(--text);
+    }
+
+    .remove {
+      background: #fee4e2;
+      color: var(--danger);
+      padding: 12px 14px;
+    }
+
+    .error {
+      margin-bottom: 16px;
+      border: 1px solid #fda29b;
+      background: #fffbfa;
+      color: var(--danger);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 760px) {
+      .section {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>Yes Akademi Soru PDF Oluşturucu</h1>
+      <p>Bölümleri sırayla ekle. Aynı bölümde birden fazla manifest için her seferinde “Başka manifest ekle” ile yeni satır aç; dosyalar sırayla birleşir (14 + 26 = 40 gibi). Her bölüm kendi içinde 1'den başlar.</p>
+    </section>
+
+    <section class="card">
+      {% if error %}
+        <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="/generate" enctype="multipart/form-data">
+        <input id="section_count" name="section_count" type="hidden" value="1">
+
+        <div class="exam-title">
+          <label for="exam_title">Deneme başlığı</label>
+          <input id="exam_title" name="exam_title" type="text" placeholder="Örn. TYT Genel Deneme 1" required>
+        </div>
+
+        <div id="sections">
+          <div class="section" data-section-index="0">
+            <div>
+              <div class="section-index">1. Bölüm</div>
+              <label>Bölüm adı</label>
+              <input class="section-title-input" name="section_title_0" type="text" placeholder="Örn. Türkçe" required>
+            </div>
+            <div>
+              <label>Manifest dosyaları</label>
+              <div class="manifest-slots">
+                <div class="manifest-slot-row">
+                  <input class="manifest-slot-input" name="manifest_0" type="file" accept=".json,application/json">
+                  <button type="button" class="remove-slot" onclick="removeManifestSlot(this)" title="Bu satırı kaldır">✕</button>
+                </div>
+              </div>
+              <button type="button" class="add-manifest" onclick="addManifestSlot(this)">+ Başka manifest ekle (aynı bölüm)</button>
+              <div class="hint">İkinci manifesti aynı dosya kutusundan seçmek ilkini siler; yeni satır ekleyerek sırayla yükle.</div>
+            </div>
+            <div>
+              <label>Resim klasörü / dosyaları</label>
+              <input class="asset-input" name="assets_0" type="file" accept="image/*" multiple webkitdirectory directory>
+              <div class="hint">Manifestteki images klasörünü veya soru görsellerini burada yükle.</div>
+            </div>
+            <button class="remove" type="button" onclick="removeSection(this)">Sil</button>
+          </div>
+        </div>
+
+        <div class="hint">
+          Görseller için manifestte geçen images klasörünü aynı bölümde seç. Birden fazla manifest varsa hepsi aynı görselleri paylaşır.
+        </div>
+
+        <div class="actions">
+          <button class="secondary" type="button" onclick="addSection()">+ Bölüm ekle</button>
+          <button class="primary" type="submit">PDF oluştur ve indir</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    function manifestSlotName(sectionIndex) {
+      return `manifest_${sectionIndex}`;
+    }
+
+    function syncManifestNames(section) {
+      const idx = parseInt(section.dataset.sectionIndex, 10);
+      const name = manifestSlotName(idx);
+      section.querySelectorAll(".manifest-slot-input").forEach((input) => {
+        input.name = name;
+      });
+    }
+
+    function renumberSections() {
+      document.querySelectorAll(".section").forEach((section, index) => {
+        section.dataset.sectionIndex = index;
+        section.querySelector(".section-index").textContent = `${index + 1}. Bölüm`;
+        section.querySelector(".section-title-input").name = `section_title_${index}`;
+        section.querySelector(".asset-input").name = `assets_${index}`;
+        syncManifestNames(section);
+      });
+      document.getElementById("section_count").value = document.querySelectorAll(".section").length;
+    }
+
+    function addManifestSlot(button) {
+      const section = button.closest(".section");
+      const container = section.querySelector(".manifest-slots");
+      const firstRow = container.querySelector(".manifest-slot-row");
+      const row = firstRow.cloneNode(true);
+      row.querySelector(".manifest-slot-input").value = "";
+      row.querySelector(".manifest-slot-input").removeAttribute("required");
+      container.appendChild(row);
+      syncManifestNames(section);
+    }
+
+    function removeManifestSlot(button) {
+      const section = button.closest(".section");
+      const container = section.querySelector(".manifest-slots");
+      const rows = container.querySelectorAll(".manifest-slot-row");
+      if (rows.length <= 1) {
+        container.querySelector(".manifest-slot-input").value = "";
+        return;
+      }
+      button.closest(".manifest-slot-row").remove();
+      syncManifestNames(section);
+    }
+
+    function addSection() {
+      const sections = document.getElementById("sections");
+      const clone = sections.querySelector(".section").cloneNode(true);
+      clone.querySelectorAll("input").forEach((input) => {
+        input.value = "";
+      });
+      const mSlots = clone.querySelector(".manifest-slots");
+      const rows = mSlots.querySelectorAll(".manifest-slot-row");
+      rows.forEach((row, i) => {
+        if (i > 0) row.remove();
+      });
+      sections.appendChild(clone);
+      renumberSections();
+    }
+
+    function removeSection(button) {
+      const sections = document.querySelectorAll(".section");
+      if (sections.length === 1) {
+        sections[0].querySelectorAll("input").forEach((input) => {
+          input.value = "";
+        });
+        const mSlots = sections[0].querySelector(".manifest-slots");
+        mSlots.querySelectorAll(".manifest-slot-row").forEach((row, i) => {
+          if (i > 0) row.remove();
+        });
+        return;
+      }
+      button.closest(".section").remove();
+      renumberSections();
+    }
+
+    document.querySelector("form").addEventListener("submit", function (e) {
+      let ok = true;
+      document.querySelectorAll(".section").forEach((section) => {
+        const files = Array.from(section.querySelectorAll(".manifest-slot-input")).some((input) => input.files && input.files.length > 0);
+        if (!files) ok = false;
+      });
+      if (!ok) {
+        e.preventDefault();
+        alert("Her bölümde en az bir manifest.json seçmelisin.");
+      }
+    });
+  </script>
+</body>
+</html>
