@@ -1,0 +1,11 @@
+.git
+.gitignore
+.venv
+.pycache
+__pycache__
+*.pyc
+.DS_Store
+output/*
+uploads/*
+!output/.gitkeep
+!uploads/.gitkeep
